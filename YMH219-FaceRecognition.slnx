@@ -1,3 +1,6 @@
 <Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
   <Project Path="YMH219-FaceRecognition/YMH219-FaceRecognition.csproj" />
 </Solution>

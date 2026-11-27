@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 
 namespace YMH219_FaceRecognition
@@ -15,6 +8,11 @@ namespace YMH219_FaceRecognition
         public Form1()
         {
             InitializeComponent();
+        }
+
+        private void btnGoruntuSec_Click(object sender, EventArgs e)
+        {
+            // Sonraki commit'te doldurulacak
         }
     }
 }
