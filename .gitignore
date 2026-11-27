@@ -1,0 +1,14 @@
+# Derleme çıktıları
+bin/
+obj/
+.vs/
+packages/
+*.user
+
+# Araç klasörleri
+.claude/
+
+# Gizlilik: yüz örnekleri ve eğitilmiş model repoya girmez
+Ornekler/
+*.yml
+model.yml
