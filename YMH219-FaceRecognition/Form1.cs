@@ -11,11 +11,14 @@ namespace YMH219_FaceRecognition
     public partial class Form1 : Form
     {
         private YuzAlgilayici algilayici;
+        private KameraYoneticisi kamera = new KameraYoneticisi();
 
         public Form1()
         {
             InitializeComponent();
-            CascadeYukle();
+            // Tasarımcı içinde dosya/kaynak yüklemesi yapılmasın
+            if (!DesignMode)
+                CascadeYukle();
         }
 
         // Cascade dosyası yoksa uygulama çökmesin, kullanıcıya bildirilsin.
@@ -29,6 +32,7 @@ namespace YMH219_FaceRecognition
             catch (Exception ex)
             {
                 btnGoruntuSec.Enabled = false;
+                btnKameraBaslat.Enabled = false;
                 lblDurum.Text = "Cascade yüklenemedi.";
                 MessageBox.Show(ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -68,6 +72,67 @@ namespace YMH219_FaceRecognition
             }
         }
 
+        private void btnKameraBaslat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                kamera.Baslat(0);
+                timerKamera.Start();
+                ButonDurumlariniAyarla(true);
+                lblDurum.Text = "Kamera açık.";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Kamera Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                lblDurum.Text = "Kamera açılamadı.";
+            }
+        }
+
+        private void btnKameraDurdur_Click(object sender, EventArgs e)
+        {
+            KamerayiDurdur();
+            lblDurum.Text = "Kamera durduruldu.";
+        }
+
+        private void KamerayiDurdur()
+        {
+            timerKamera.Stop();
+            kamera.Durdur();
+            ButonDurumlariniAyarla(false);
+        }
+
+        private void ButonDurumlariniAyarla(bool kameraAcik)
+        {
+            btnKameraBaslat.Enabled = !kameraAcik;
+            btnKameraDurdur.Enabled = kameraAcik;
+            btnGoruntuSec.Enabled = !kameraAcik;
+        }
+
+        // Timer, arayüz thread'inde çalışır. Kareyi burada okuyup PictureBox'a koyduğumuz için
+        // Invoke gerekmez. Arka plan thread'inden okunsaydı PictureBox'a Invoke ile erişilmesi gerekirdi.
+        private void timerKamera_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var kare = new Mat())
+                {
+                    if (!kamera.KareOku(kare))
+                        return;
+
+                    Rect[] yuzler = algilayici.YuzleriBul(kare);
+                    algilayici.Isaretle(kare, yuzler);
+                    ResmiGoster(kare);
+                    lblDurum.Text = yuzler.Length + " yüz bulundu.";
+                }
+            }
+            catch (Exception ex)
+            {
+                KamerayiDurdur();
+                MessageBox.Show("Kamera görüntüsü işlenirken hata oluştu:\n" + ex.Message, "Hata",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         // Mat'i Bitmap'e çevirip PictureBox'ta gösterir, eski Bitmap'i temizler.
         private void ResmiGoster(Mat kare)
         {
@@ -80,6 +145,9 @@ namespace YMH219_FaceRecognition
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
+            // Form kapanırken kamera serbest bırakılır
+            timerKamera.Stop();
+            kamera.Dispose();
             if (algilayici != null)
                 algilayici.Dispose();
             if (pictureBox.Image != null)
