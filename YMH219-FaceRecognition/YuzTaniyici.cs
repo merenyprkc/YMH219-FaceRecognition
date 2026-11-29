@@ -103,6 +103,31 @@ namespace YMH219_FaceRecognition
             }
         }
 
+        // LBPH "distance" döndürür: düşük değer = daha benzer.
+        // Bu değerin üstünde kalan yüzler "Bilinmiyor" sayılır.
+        public const double EsikMesafe = 80;
+
+        // Yüzü tahmin eder. Güven yüzdesi basit bir dönüşümle hesaplanır:
+        // güven % = max(0, 100 - distance). Mesafe 0 ise %100, 100 ve üstüyse %0 olur.
+        public void Tahmin(Mat kare, Rect yuz, out string etiket, out double guven)
+        {
+            etiket = "Bilinmiyor";
+            guven = 0;
+            if (!EgitilmisMi)
+                return;
+
+            using (Mat hazir = YuzuHazirla(kare, yuz))
+            {
+                int id;
+                double mesafe;
+                tanimlayici.Predict(hazir, out id, out mesafe);
+
+                guven = Math.Max(0, 100 - mesafe);
+                if (mesafe <= EsikMesafe && id >= 0 && id < etiketler.Count)
+                    etiket = etiketler[id];
+            }
+        }
+
         public void Dispose()
         {
             if (tanimlayici != null)

@@ -40,6 +40,19 @@ namespace YMH219_FaceRecognition
                 Cv2.Rectangle(kare, yuz, Scalar.LimeGreen, 2);
         }
 
+        // Yüzün üstüne metin yazar. OpenCV'nin yazı tipi Türkçe karakterleri çizemez,
+        // bu yüzden metin önce ASCII karşılıklarına çevrilir.
+        public void MetinYaz(Mat kare, Rect yuz, string metin)
+        {
+            const string kaynak = "çğıöşüÇĞİÖŞÜ";
+            const string hedef = "cgiosuCGIOSU";
+            for (int i = 0; i < kaynak.Length; i++)
+                metin = metin.Replace(kaynak[i], hedef[i]);
+
+            int y = Math.Max(15, yuz.Y - 8);
+            Cv2.PutText(kare, metin, new Point(yuz.X, y), HersheyFonts.HersheySimplex, 0.6, Scalar.LimeGreen, 2);
+        }
+
         public void Dispose()
         {
             cascade.Dispose();

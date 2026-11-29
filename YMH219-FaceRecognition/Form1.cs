@@ -140,6 +140,7 @@ namespace YMH219_FaceRecognition
                     sonYuzler = yuzler;
 
                     algilayici.Isaretle(kare, yuzler);
+                    YuzleriTani(kare, sonKare, yuzler);
                     ResmiGoster(kare);
                     lblDurum.Text = yuzler.Length + " yüz bulundu.";
                 }
@@ -234,6 +235,22 @@ namespace YMH219_FaceRecognition
                     cmbEtiket.Items.Add(Path.GetFileName(klasor));
             }
             cmbEtiket.Text = secili;
+        }
+
+        // Model eğitilmişse her yüzün üstüne tahmin edilen etiketi ve güven yüzdesini yazar.
+        // Tahmin işaretlenmemiş (temiz) kare üzerinden yapılır, çizim ise gösterilecek kareye yapılır.
+        private void YuzleriTani(Mat gosterilecek, Mat temizKare, Rect[] yuzler)
+        {
+            if (!taniyici.EgitilmisMi)
+                return;
+
+            foreach (Rect yuz in yuzler)
+            {
+                string etiket;
+                double guven;
+                taniyici.Tahmin(temizKare, yuz, out etiket, out guven);
+                algilayici.MetinYaz(gosterilecek, yuz, etiket + " %" + guven.ToString("0"));
+            }
         }
 
         // Mat'i Bitmap'e çevirip PictureBox'ta gösterir, eski Bitmap'i temizler.
