@@ -33,6 +33,9 @@
             this.btnGoruntuSec = new System.Windows.Forms.Button();
             this.btnKameraBaslat = new System.Windows.Forms.Button();
             this.btnKameraDurdur = new System.Windows.Forms.Button();
+            this.cmbEtiket = new System.Windows.Forms.ComboBox();
+            this.btnOrnekKaydet = new System.Windows.Forms.Button();
+            this.btnModeliEgit = new System.Windows.Forms.Button();
             this.lblDurum = new System.Windows.Forms.Label();
             this.timerKamera = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox)).BeginInit();
@@ -86,15 +89,46 @@
             this.btnKameraDurdur.UseVisualStyleBackColor = true;
             this.btnKameraDurdur.Click += new System.EventHandler(this.btnKameraDurdur_Click);
             //
+            // cmbEtiket
+            //
+            this.cmbEtiket.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.cmbEtiket.Location = new System.Drawing.Point(12, 449);
+            this.cmbEtiket.Name = "cmbEtiket";
+            this.cmbEtiket.Size = new System.Drawing.Size(120, 21);
+            this.cmbEtiket.TabIndex = 4;
+            //
+            // btnOrnekKaydet
+            //
+            this.btnOrnekKaydet.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnOrnekKaydet.Enabled = false;
+            this.btnOrnekKaydet.Location = new System.Drawing.Point(142, 442);
+            this.btnOrnekKaydet.Name = "btnOrnekKaydet";
+            this.btnOrnekKaydet.Size = new System.Drawing.Size(120, 34);
+            this.btnOrnekKaydet.TabIndex = 5;
+            this.btnOrnekKaydet.Text = "Örnek Kaydet";
+            this.btnOrnekKaydet.UseVisualStyleBackColor = true;
+            this.btnOrnekKaydet.Click += new System.EventHandler(this.btnOrnekKaydet_Click);
+            //
+            // btnModeliEgit
+            //
+            this.btnModeliEgit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnModeliEgit.Location = new System.Drawing.Point(272, 442);
+            this.btnModeliEgit.Name = "btnModeliEgit";
+            this.btnModeliEgit.Size = new System.Drawing.Size(120, 34);
+            this.btnModeliEgit.TabIndex = 6;
+            this.btnModeliEgit.Text = "Modeli Eğit";
+            this.btnModeliEgit.UseVisualStyleBackColor = true;
+            this.btnModeliEgit.Click += new System.EventHandler(this.btnModeliEgit_Click);
+            //
             // lblDurum
             //
             this.lblDurum.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDurum.AutoEllipsis = true;
-            this.lblDurum.Location = new System.Drawing.Point(12, 444);
+            this.lblDurum.Location = new System.Drawing.Point(12, 484);
             this.lblDurum.Name = "lblDurum";
             this.lblDurum.Size = new System.Drawing.Size(776, 24);
-            this.lblDurum.TabIndex = 4;
+            this.lblDurum.TabIndex = 7;
             this.lblDurum.Text = "Hazır.";
             this.lblDurum.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
@@ -107,13 +141,16 @@
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 480);
+            this.ClientSize = new System.Drawing.Size(800, 520);
             this.Controls.Add(this.lblDurum);
+            this.Controls.Add(this.btnModeliEgit);
+            this.Controls.Add(this.btnOrnekKaydet);
+            this.Controls.Add(this.cmbEtiket);
             this.Controls.Add(this.btnKameraDurdur);
             this.Controls.Add(this.btnKameraBaslat);
             this.Controls.Add(this.btnGoruntuSec);
             this.Controls.Add(this.pictureBox);
-            this.MinimumSize = new System.Drawing.Size(600, 400);
+            this.MinimumSize = new System.Drawing.Size(600, 450);
             this.Name = "Form1";
             this.Text = "Yüz Algılama ve Tanıma";
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox)).EndInit();
@@ -127,6 +164,9 @@
         private System.Windows.Forms.Button btnGoruntuSec;
         private System.Windows.Forms.Button btnKameraBaslat;
         private System.Windows.Forms.Button btnKameraDurdur;
+        private System.Windows.Forms.ComboBox cmbEtiket;
+        private System.Windows.Forms.Button btnOrnekKaydet;
+        private System.Windows.Forms.Button btnModeliEgit;
         private System.Windows.Forms.Label lblDurum;
         private System.Windows.Forms.Timer timerKamera;
     }

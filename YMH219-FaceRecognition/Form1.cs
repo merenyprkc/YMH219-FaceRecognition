@@ -12,13 +12,24 @@ namespace YMH219_FaceRecognition
     {
         private YuzAlgilayici algilayici;
         private KameraYoneticisi kamera = new KameraYoneticisi();
+        private YuzTaniyici taniyici = new YuzTaniyici();
+
+        // Örnekler uygulamanın yanındaki Ornekler/<etiket>/ klasörlerine kaydedilir
+        private readonly string ornekKlasoru = Path.Combine(Application.StartupPath, "Ornekler");
+
+        // Kameradaki son karenin işaretlenmemiş kopyası ve o karedeki yüzler (örnek kaydetmek için)
+        private Mat sonKare;
+        private Rect[] sonYuzler = new Rect[0];
 
         public Form1()
         {
             InitializeComponent();
             // Tasarımcı içinde dosya/kaynak yüklemesi yapılmasın
             if (!DesignMode)
+            {
                 CascadeYukle();
+                EtiketleriYenile();
+            }
         }
 
         // Cascade dosyası yoksa uygulama çökmesin, kullanıcıya bildirilsin.
@@ -106,6 +117,7 @@ namespace YMH219_FaceRecognition
             btnKameraBaslat.Enabled = !kameraAcik;
             btnKameraDurdur.Enabled = kameraAcik;
             btnGoruntuSec.Enabled = !kameraAcik;
+            btnOrnekKaydet.Enabled = kameraAcik;
         }
 
         // Timer, arayüz thread'inde çalışır. Kareyi burada okuyup PictureBox'a koyduğumuz için
@@ -120,6 +132,13 @@ namespace YMH219_FaceRecognition
                         return;
 
                     Rect[] yuzler = algilayici.YuzleriBul(kare);
+
+                    // İşaretlemeden önce temiz kareyi sakla
+                    if (sonKare != null)
+                        sonKare.Dispose();
+                    sonKare = kare.Clone();
+                    sonYuzler = yuzler;
+
                     algilayici.Isaretle(kare, yuzler);
                     ResmiGoster(kare);
                     lblDurum.Text = yuzler.Length + " yüz bulundu.";
@@ -131,6 +150,90 @@ namespace YMH219_FaceRecognition
                 MessageBox.Show("Kamera görüntüsü işlenirken hata oluştu:\n" + ex.Message, "Hata",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // Kameradaki en büyük yüzü seçili etiketin klasörüne 100x100 gri kırpıntı olarak kaydeder.
+        private void btnOrnekKaydet_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string etiket = YuzTaniyici.EtiketAdiniTemizle(cmbEtiket.Text);
+                if (etiket == "")
+                {
+                    MessageBox.Show("Lütfen bir etiket (kişi adı) yazın veya seçin.", "Uyarı",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (sonKare == null || sonYuzler.Length == 0)
+                {
+                    MessageBox.Show("Kamerada yüz bulunamadı. Yüzünüzü kameraya çevirip tekrar deneyin.", "Uyarı",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Birden fazla yüz varsa alanı en büyük olanı al
+                Rect yuz = sonYuzler[0];
+                foreach (Rect r in sonYuzler)
+                    if (r.Width * r.Height > yuz.Width * yuz.Height)
+                        yuz = r;
+
+                string klasor = Path.Combine(ornekKlasoru, etiket);
+                Directory.CreateDirectory(klasor);
+                string dosya = Path.Combine(klasor, DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png");
+
+                using (Mat hazir = YuzTaniyici.YuzuHazirla(sonKare, yuz))
+                {
+                    if (!Cv2.ImWrite(dosya, hazir))
+                        throw new IOException("Örnek dosyası yazılamadı: " + dosya);
+                }
+
+                EtiketleriYenile();
+                int adet = Directory.GetFiles(klasor, "*.png").Length;
+                lblDurum.Text = etiket + " için örnek kaydedildi (toplam " + adet + ").";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Örnek kaydedilirken hata oluştu:\n" + ex.Message, "Hata",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnModeliEgit_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                taniyici.Egit(ornekKlasoru);
+                lblDurum.Text = "Model eğitildi.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Örnek yok veya etiket sayısı yetersiz: kullanıcıyı uyar
+                MessageBox.Show(ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                lblDurum.Text = "Model eğitilemedi.";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Model eğitilirken hata oluştu:\n" + ex.Message, "Hata",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
+        // Ornekler altındaki klasör adlarını ComboBox'a doldurur.
+        private void EtiketleriYenile()
+        {
+            string secili = cmbEtiket.Text;
+            cmbEtiket.Items.Clear();
+            if (Directory.Exists(ornekKlasoru))
+            {
+                foreach (string klasor in Directory.GetDirectories(ornekKlasoru))
+                    cmbEtiket.Items.Add(Path.GetFileName(klasor));
+            }
+            cmbEtiket.Text = secili;
         }
 
         // Mat'i Bitmap'e çevirip PictureBox'ta gösterir, eski Bitmap'i temizler.
@@ -148,6 +251,9 @@ namespace YMH219_FaceRecognition
             // Form kapanırken kamera serbest bırakılır
             timerKamera.Stop();
             kamera.Dispose();
+            if (sonKare != null)
+                sonKare.Dispose();
+            taniyici.Dispose();
             if (algilayici != null)
                 algilayici.Dispose();
             if (pictureBox.Image != null)
