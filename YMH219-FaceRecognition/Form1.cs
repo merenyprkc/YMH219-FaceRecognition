@@ -70,9 +70,19 @@ namespace YMH219_FaceRecognition
                         }
 
                         Rect[] yuzler = algilayici.YuzleriBul(kare);
-                        algilayici.Isaretle(kare, yuzler);
+
+                        // Tahmin temiz görüntü üzerinden yapılır, çizimler üstüne eklenir
+                        using (Mat temiz = kare.Clone())
+                        {
+                            algilayici.Isaretle(kare, yuzler);
+                            YuzleriTani(kare, temiz, yuzler);
+                        }
                         ResmiGoster(kare);
-                        lblDurum.Text = yuzler.Length + " yüz bulundu.";
+
+                        string bilgi = yuzler.Length + " yüz bulundu.";
+                        if (yuzler.Length > 0 && !taniyici.EgitilmisMi)
+                            bilgi += " (Tanıma için önce modeli eğitin.)";
+                        lblDurum.Text = bilgi;
                     }
                 }
             }

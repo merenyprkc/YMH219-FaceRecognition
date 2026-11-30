@@ -36,9 +36,11 @@
             this.cmbEtiket = new System.Windows.Forms.ComboBox();
             this.btnOrnekKaydet = new System.Windows.Forms.Button();
             this.btnModeliEgit = new System.Windows.Forms.Button();
-            this.lblDurum = new System.Windows.Forms.Label();
+            this.statusStrip = new System.Windows.Forms.StatusStrip();
+            this.lblDurum = new System.Windows.Forms.ToolStripStatusLabel();
             this.timerKamera = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox)).BeginInit();
+            this.statusStrip.SuspendLayout();
             this.SuspendLayout();
             //
             // pictureBox
@@ -120,15 +122,17 @@
             this.btnModeliEgit.UseVisualStyleBackColor = true;
             this.btnModeliEgit.Click += new System.EventHandler(this.btnModeliEgit_Click);
             //
+            // statusStrip
+            //
+            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.lblDurum});
+            this.statusStrip.Name = "statusStrip";
+            this.statusStrip.TabIndex = 7;
+            //
             // lblDurum
             //
-            this.lblDurum.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDurum.AutoEllipsis = true;
-            this.lblDurum.Location = new System.Drawing.Point(12, 484);
             this.lblDurum.Name = "lblDurum";
-            this.lblDurum.Size = new System.Drawing.Size(776, 24);
-            this.lblDurum.TabIndex = 7;
+            this.lblDurum.Spring = true;
             this.lblDurum.Text = "Hazır.";
             this.lblDurum.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
@@ -141,8 +145,8 @@
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 520);
-            this.Controls.Add(this.lblDurum);
+            this.ClientSize = new System.Drawing.Size(800, 508);
+            this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.btnModeliEgit);
             this.Controls.Add(this.btnOrnekKaydet);
             this.Controls.Add(this.cmbEtiket);
@@ -154,7 +158,10 @@
             this.Name = "Form1";
             this.Text = "Yüz Algılama ve Tanıma";
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox)).EndInit();
+            this.statusStrip.ResumeLayout(false);
+            this.statusStrip.PerformLayout();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -167,7 +174,8 @@
         private System.Windows.Forms.ComboBox cmbEtiket;
         private System.Windows.Forms.Button btnOrnekKaydet;
         private System.Windows.Forms.Button btnModeliEgit;
-        private System.Windows.Forms.Label lblDurum;
+        private System.Windows.Forms.StatusStrip statusStrip;
+        private System.Windows.Forms.ToolStripStatusLabel lblDurum;
         private System.Windows.Forms.Timer timerKamera;
     }
 }
