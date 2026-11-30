@@ -7,35 +7,54 @@ using OpenCvSharp.Face;
 
 namespace YMH219_FaceRecognition
 {
-    // LBPH ile yüz örneklerinden model eğitir.
+    // LBPH ile yüz örneklerinden model eğitir (SFace modeli bulunamazsa kullanılan yedek yöntem).
     // Örnekler Ornekler/<etiket>/*.png klasör yapısında tutulur.
-    public class YuzTaniyici : IDisposable
+    public class YuzTaniyici : IYuzTaniyici
     {
-        // Tüm yüz kırpıntıları bu boyuta getirilir
-        public const int YuzBoyutu = 100;
+        // Kaydedilen yüz örnekleri bu boyuta getirilir (renkli kırpıntı)
+        public const int OrnekBoyutu = 112;
+        // LBPH bu boyutta gri tonlamalı görüntüyle eğitilir
+        private const int LbphBoyutu = 100;
 
         private LBPHFaceRecognizer tanimlayici;
         // Sayısal etiket (0,1,2...) -> klasör adı eşlemesi
         private List<string> etiketler = new List<string>();
+
+        public string ModelAdi
+        {
+            get { return "LBPH"; }
+        }
+
+        public string ModelDosyaAdi
+        {
+            get { return "model.yml"; }
+        }
+
+        // Modelin tanıdığı kişilerin adları
+        public IList<string> Etiketler
+        {
+            get { return etiketler.AsReadOnly(); }
+        }
 
         public bool EgitilmisMi
         {
             get { return tanimlayici != null && etiketler.Count >= 2; }
         }
 
-        // Kameradaki yüzü gri tonlamalı ve 100x100 boyutunda kırpıntıya çevirir.
+        // Kameradaki yüzü kırpıp 112x112 renkli örnek haline getirir.
+        // Her iki tanıyıcı da bu örnekleri kullanır (LBPH gri tonlamaya kendisi çevirir).
         public static Mat YuzuHazirla(Mat kare, Rect yuz)
         {
             using (var kirpilan = new Mat(kare, yuz))
-            using (var gri = new Mat())
+            using (var renkli = new Mat())
             {
                 if (kirpilan.Channels() == 1)
-                    kirpilan.CopyTo(gri);
+                    Cv2.CvtColor(kirpilan, renkli, ColorConversionCodes.GRAY2BGR);
                 else
-                    Cv2.CvtColor(kirpilan, gri, ColorConversionCodes.BGR2GRAY);
+                    kirpilan.CopyTo(renkli);
 
                 var sonuc = new Mat();
-                Cv2.Resize(gri, sonuc, new Size(YuzBoyutu, YuzBoyutu));
+                Cv2.Resize(renkli, sonuc, new Size(OrnekBoyutu, OrnekBoyutu));
                 return sonuc;
             }
         }
@@ -47,7 +66,26 @@ namespace YMH219_FaceRecognition
                 return "";
             foreach (char c in Path.GetInvalidFileNameChars())
                 etiket = etiket.Replace(c.ToString(), "");
-            return etiket.Trim();
+            etiket = etiket.Trim();
+            // "." veya ".." gibi adlar klasör yolunu bozabilir, geçersiz say
+            if (etiket.Trim('.') == "")
+                return "";
+            return etiket;
+        }
+
+        // LBPH için görüntüyü gri tonlamalı, sabit boyutlu ve ışığı dengelenmiş hale getirir.
+        private static Mat LbphHazirla(Mat renkliOrnek)
+        {
+            var gri = new Mat();
+            if (renkliOrnek.Channels() == 1)
+                renkliOrnek.CopyTo(gri);
+            else
+                Cv2.CvtColor(renkliOrnek, gri, ColorConversionCodes.BGR2GRAY);
+
+            Cv2.Resize(gri, gri, new Size(LbphBoyutu, LbphBoyutu));
+            // Işık farklarını azaltmak için histogram eşitleme (eğitimde ve tahminde aynı işlem)
+            Cv2.EqualizeHist(gri, gri);
+            return gri;
         }
 
         // Ornekler klasöründen modeli eğitir. Yeterli veri yoksa açıklayıcı hata fırlatır.
@@ -73,14 +111,13 @@ namespace YMH219_FaceRecognition
 
                     foreach (string dosya in dosyalar)
                     {
-                        Mat resim = Cv2.ImRead(dosya, ImreadModes.Grayscale);
-                        if (resim.Empty())
+                        using (Mat okunan = Cv2.ImRead(dosya))
                         {
-                            resim.Dispose();
-                            continue;
+                            if (okunan.Empty())
+                                continue;
+                            resimler.Add(LbphHazirla(okunan));
+                            idler.Add(id);
                         }
-                        resimler.Add(resim);
-                        idler.Add(id);
                     }
                 }
 
@@ -130,28 +167,30 @@ namespace YMH219_FaceRecognition
         }
 
         // LBPH "distance" döndürür: düşük değer = daha benzer.
-        // Bu değerin üstünde kalan yüzler "Bilinmiyor" sayılır.
-        public const double EsikMesafe = 80;
+        // Bu değerin üstünde kalan yüzler bilinmeyen sayılır.
+        public const double EsikMesafe = 130;
 
-        // Yüzü tahmin eder. Güven yüzdesi basit bir dönüşümle hesaplanır:
-        // güven % = max(0, 100 - distance). Mesafe 0 ise %100, 100 ve üstüyse %0 olur.
-        public void Tahmin(Mat kare, Rect yuz, out string etiket, out double guven)
+        // Güven yüzdesi basit bir dönüşümle hesaplanır:
+        // güven % = max(0, 100 * (1 - distance / eşik)). Mesafe 0 ise %100, eşikte %0 olur.
+        public TahminSonucu Tahmin(Mat kare, Rect yuz)
         {
-            etiket = "Bilinmiyor";
-            guven = 0;
+            var sonuc = new TahminSonucu { Etiket = null, Guven = 0, Detay = "" };
             if (!EgitilmisMi)
-                return;
+                return sonuc;
 
-            using (Mat hazir = YuzuHazirla(kare, yuz))
+            using (Mat ornek = YuzuHazirla(kare, yuz))
+            using (Mat hazir = LbphHazirla(ornek))
             {
                 int id;
                 double mesafe;
                 tanimlayici.Predict(hazir, out id, out mesafe);
 
-                guven = Math.Max(0, 100 - mesafe);
+                sonuc.Guven = Math.Max(0, 100 * (1 - mesafe / EsikMesafe));
+                sonuc.Detay = "d=" + mesafe.ToString("0");
                 if (mesafe <= EsikMesafe && id >= 0 && id < etiketler.Count)
-                    etiket = etiketler[id];
+                    sonuc.Etiket = etiketler[id];
             }
+            return sonuc;
         }
 
         public void Dispose()

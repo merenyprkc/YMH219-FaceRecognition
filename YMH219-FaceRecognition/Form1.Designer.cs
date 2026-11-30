@@ -33,6 +33,8 @@
             this.btnGoruntuSec = new System.Windows.Forms.Button();
             this.btnKameraBaslat = new System.Windows.Forms.Button();
             this.btnKameraDurdur = new System.Windows.Forms.Button();
+            this.cmbKamera = new System.Windows.Forms.ComboBox();
+            this.btnKameralariYenile = new System.Windows.Forms.Button();
             this.cmbEtiket = new System.Windows.Forms.ComboBox();
             this.btnOrnekKaydet = new System.Windows.Forms.Button();
             this.btnModeliEgit = new System.Windows.Forms.Button();
@@ -90,6 +92,26 @@
             this.btnKameraDurdur.Text = "Kamera Durdur";
             this.btnKameraDurdur.UseVisualStyleBackColor = true;
             this.btnKameraDurdur.Click += new System.EventHandler(this.btnKameraDurdur_Click);
+            //
+            // cmbKamera
+            //
+            this.cmbKamera.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.cmbKamera.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbKamera.Location = new System.Drawing.Point(402, 409);
+            this.cmbKamera.Name = "cmbKamera";
+            this.cmbKamera.Size = new System.Drawing.Size(120, 21);
+            this.cmbKamera.TabIndex = 9;
+            //
+            // btnKameralariYenile
+            //
+            this.btnKameralariYenile.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnKameralariYenile.Location = new System.Drawing.Point(530, 402);
+            this.btnKameralariYenile.Name = "btnKameralariYenile";
+            this.btnKameralariYenile.Size = new System.Drawing.Size(130, 34);
+            this.btnKameralariYenile.TabIndex = 10;
+            this.btnKameralariYenile.Text = "Kameraları Yenile";
+            this.btnKameralariYenile.UseVisualStyleBackColor = true;
+            this.btnKameralariYenile.Click += new System.EventHandler(this.btnKameralariYenile_Click);
             //
             // cmbEtiket
             //
@@ -149,6 +171,8 @@
             this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.btnModeliEgit);
             this.Controls.Add(this.btnOrnekKaydet);
+            this.Controls.Add(this.btnKameralariYenile);
+            this.Controls.Add(this.cmbKamera);
             this.Controls.Add(this.cmbEtiket);
             this.Controls.Add(this.btnKameraDurdur);
             this.Controls.Add(this.btnKameraBaslat);
@@ -171,6 +195,8 @@
         private System.Windows.Forms.Button btnGoruntuSec;
         private System.Windows.Forms.Button btnKameraBaslat;
         private System.Windows.Forms.Button btnKameraDurdur;
+        private System.Windows.Forms.ComboBox cmbKamera;
+        private System.Windows.Forms.Button btnKameralariYenile;
         private System.Windows.Forms.ComboBox cmbEtiket;
         private System.Windows.Forms.Button btnOrnekKaydet;
         private System.Windows.Forms.Button btnModeliEgit;

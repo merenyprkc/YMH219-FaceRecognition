@@ -13,3 +13,5 @@ Ornekler/
 *.yml
 model.yml
 *.etiketler
+model_sface.bin
+*.onnx
