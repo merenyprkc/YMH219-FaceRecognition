@@ -17,6 +17,8 @@ namespace YMH219_FaceRecognition
         // Örnekler uygulamanın yanındaki Ornekler/<etiket>/ klasörlerine kaydedilir
         private readonly string ornekKlasoru = Path.Combine(Application.StartupPath, "Ornekler");
 
+        private readonly string modelYolu = Path.Combine(Application.StartupPath, "model.yml");
+
         // Kameradaki son karenin işaretlenmemiş kopyası ve o karedeki yüzler (örnek kaydetmek için)
         private Mat sonKare;
         private Rect[] sonYuzler = new Rect[0];
@@ -29,6 +31,7 @@ namespace YMH219_FaceRecognition
             {
                 CascadeYukle();
                 EtiketleriYenile();
+                KayitliModeliYukle();
             }
         }
 
@@ -215,7 +218,8 @@ namespace YMH219_FaceRecognition
             {
                 Cursor = Cursors.WaitCursor;
                 taniyici.Egit(ornekKlasoru);
-                lblDurum.Text = "Model eğitildi.";
+                taniyici.Kaydet(modelYolu);
+                lblDurum.Text = "Model eğitildi ve kaydedildi.";
             }
             catch (InvalidOperationException ex)
             {
@@ -231,6 +235,24 @@ namespace YMH219_FaceRecognition
             finally
             {
                 Cursor = Cursors.Default;
+            }
+        }
+
+        // Açılışta kayıtlı model varsa yüklenir. Yoksa veya bozuksa uygulama çökmez, durum çubuğunda bilgi verilir.
+        private void KayitliModeliYukle()
+        {
+            try
+            {
+                if (taniyici.Yukle(modelYolu))
+                    lblDurum.Text = "Kayıtlı model yüklendi.";
+                else
+                    lblDurum.Text = "Model bulunamadı. Önce Örnek Kaydet, sonra Modeli Eğit kullanın.";
+            }
+            catch (Exception ex)
+            {
+                lblDurum.Text = "Kayıtlı model yüklenemedi, yeniden eğitin.";
+                MessageBox.Show("Kayıtlı model yüklenemedi:\n" + ex.Message, "Uyarı",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

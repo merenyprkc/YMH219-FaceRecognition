@@ -12,3 +12,4 @@ packages/
 Ornekler/
 *.yml
 model.yml
+*.etiketler

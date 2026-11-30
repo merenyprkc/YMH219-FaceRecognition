@@ -103,6 +103,32 @@ namespace YMH219_FaceRecognition
             }
         }
 
+        // Eğitilmiş modeli ve etiket listesini dosyaya yazar (model.yml + model.yml.etiketler).
+        public void Kaydet(string modelYolu)
+        {
+            if (!EgitilmisMi)
+                throw new InvalidOperationException("Kaydedilecek eğitilmiş model yok.");
+            tanimlayici.Write(modelYolu);
+            File.WriteAllLines(modelYolu + ".etiketler", etiketler);
+        }
+
+        // Kayıtlı model varsa yükler. Dosyalar yoksa false döner (hata değildir).
+        public bool Yukle(string modelYolu)
+        {
+            string etiketYolu = modelYolu + ".etiketler";
+            if (!File.Exists(modelYolu) || !File.Exists(etiketYolu))
+                return false;
+
+            var yeni = LBPHFaceRecognizer.Create();
+            yeni.Read(modelYolu);
+
+            if (tanimlayici != null)
+                tanimlayici.Dispose();
+            tanimlayici = yeni;
+            etiketler = File.ReadAllLines(etiketYolu).ToList();
+            return true;
+        }
+
         // LBPH "distance" döndürür: düşük değer = daha benzer.
         // Bu değerin üstünde kalan yüzler "Bilinmiyor" sayılır.
         public const double EsikMesafe = 80;
